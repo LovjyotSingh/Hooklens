@@ -8,3 +8,5 @@ web/dist
 **/__pycache__
 tests
 .github
+.env*
+!.env.example
