@@ -1,0 +1,10 @@
+.venv
+.superpowers
+docs/superpowers
+web/node_modules
+web/dist
+.pytest_cache
+.ruff_cache
+**/__pycache__
+tests
+.github
