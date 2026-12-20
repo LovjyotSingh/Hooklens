@@ -13,12 +13,12 @@ async def test_hit_allows_up_to_the_limit_then_reports_wait(client):
 
 
 async def test_hit_drops_expired_rows_for_its_key(client):
-    await sql(
-        "INSERT INTO rate_events (scope, key, created_at) VALUES ('t', 'k', now() - interval '2 hours')"
+    stale = (
+        "INSERT INTO rate_events (scope, key, created_at) "
+        "VALUES ('t', :k, now() - interval '2 hours')"
     )
-    await sql(
-        "INSERT INTO rate_events (scope, key, created_at) VALUES ('t', 'other', now() - interval '2 hours')"
-    )
+    await sql(stale, k="k")
+    await sql(stale, k="other")
     async with _sessionmaker(TEST_DATABASE_URL)() as session:
         assert await hit(session, "t", "k", 5, 60) is None
         await session.commit()
