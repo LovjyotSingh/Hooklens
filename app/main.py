@@ -3,7 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
-from app.routes import capture, hooks
+from app.routes import capture, hooks, requests
 
 WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
 
@@ -15,6 +15,7 @@ app = FastAPI(
     openapi_url="/api/openapi.json",
 )
 app.include_router(hooks.router)
+app.include_router(requests.router)
 app.include_router(capture.router)
 
 
