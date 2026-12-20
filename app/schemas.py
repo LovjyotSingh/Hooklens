@@ -47,7 +47,9 @@ class RequestList(BaseModel):
 class RequestDetail(RequestSummary):
     headers: list[list[str]]
     body_base64: str
-    text: str | None = Field(description="The body as UTF-8 text, or null when it is not valid UTF-8.")
+    text: str | None = Field(
+        description="The body as UTF-8 text, or null when it is not valid UTF-8."
+    )
 
 
 Provider = Literal["github", "stripe", "slack", "shopify"]

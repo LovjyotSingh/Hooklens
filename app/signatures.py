@@ -50,7 +50,9 @@ def _timed(header: str, signed_ok: bool, timestamp: int, received_at: datetime) 
             header,
             age,
         )
-    return VerifyResult(True, f"Signature matches; timestamp {age} s old when received", header, age)
+    return VerifyResult(
+        True, f"Signature matches; timestamp {age} s old when received", header, age
+    )
 
 
 def _github(secret: str, headers: list[list[str]], body: bytes) -> VerifyResult:
@@ -62,10 +64,14 @@ def _github(secret: str, headers: list[list[str]], body: bytes) -> VerifyResult:
     if algo != "sha256" or not given:
         return VerifyResult(False, f"Malformed {header} header", header)
     ok = _matches(_hmac_hex(secret, body), [given])
-    return VerifyResult(ok, "Signature matches" if ok else "Signature does not match this secret", header)
+    return VerifyResult(
+        ok, "Signature matches" if ok else "Signature does not match this secret", header
+    )
 
 
-def _stripe(secret: str, headers: list[list[str]], body: bytes, received_at: datetime) -> VerifyResult:
+def _stripe(
+    secret: str, headers: list[list[str]], body: bytes, received_at: datetime
+) -> VerifyResult:
     header = "Stripe-Signature"
     value = _get(headers, header)
     if not value:
@@ -80,7 +86,9 @@ def _stripe(secret: str, headers: list[list[str]], body: bytes, received_at: dat
     return _timed(header, ok, timestamp, received_at)
 
 
-def _slack(secret: str, headers: list[list[str]], body: bytes, received_at: datetime) -> VerifyResult:
+def _slack(
+    secret: str, headers: list[list[str]], body: bytes, received_at: datetime
+) -> VerifyResult:
     header = "X-Slack-Signature"
     value = _get(headers, header)
     raw_ts = _get(headers, "X-Slack-Request-Timestamp")
@@ -101,7 +109,9 @@ def _shopify(secret: str, headers: list[list[str]], body: bytes) -> VerifyResult
         return VerifyResult(False, f"Missing {header} header", header)
     expected = base64.b64encode(hmac.new(secret.encode(), body, hashlib.sha256).digest())
     ok = hmac.compare_digest(expected, value.strip().encode())
-    return VerifyResult(ok, "Signature matches" if ok else "Signature does not match this secret", header)
+    return VerifyResult(
+        ok, "Signature matches" if ok else "Signature does not match this secret", header
+    )
 
 
 def verify(

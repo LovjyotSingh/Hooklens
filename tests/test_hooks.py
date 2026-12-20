@@ -74,7 +74,9 @@ async def test_active_hook_cap_returns_503(client, configure):
 
 async def test_expired_hook_is_hidden_and_purged_on_next_create(client):
     hook = await new_hook(client)
-    await sql("UPDATE hooks SET expires_at = now() - interval '1 second' WHERE id = :id", id=hook["id"])
+    await sql(
+        "UPDATE hooks SET expires_at = now() - interval '1 second' WHERE id = :id", id=hook["id"]
+    )
     assert (await client.get(f"/api/hooks/{hook['id']}", headers=auth(hook))).status_code == 404
     assert (await client.post(f"/h/{hook['id']}", content=b"x")).status_code == 404
     await new_hook(client)

@@ -102,7 +102,11 @@ async def test_empty_post_head_and_get_are_captured(client):
     head = await client.head(f"/h/{hook['id']}")
     assert head.status_code == 200 and head.content == b""
     assert (await client.get(f"/h/{hook['id']}/ping")).status_code == 200
-    assert [(r[0], r[5]) for r in await stored(hook["id"])] == [("POST", 0), ("HEAD", 0), ("GET", 0)]
+    assert [(r[0], r[5]) for r in await stored(hook["id"])] == [
+        ("POST", 0),
+        ("HEAD", 0),
+        ("GET", 0),
+    ]
 
 
 async def test_cors_preflight_is_answered_but_not_stored(client):

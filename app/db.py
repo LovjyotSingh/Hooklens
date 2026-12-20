@@ -12,7 +12,12 @@ from typing import Annotated, Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from fastapi import Depends
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 from sqlalchemy.pool import NullPool
 
 from app.config import Settings, get_settings
@@ -37,7 +42,9 @@ def normalize_db_url(url: str) -> tuple[str, dict[str, Any]]:
     }
     if sslmode and sslmode not in {"disable", "allow"}:
         connect_args["ssl"] = sslmode
-    return urlunsplit((scheme, parts.netloc, parts.path, urlencode(kept), parts.fragment)), connect_args
+    return urlunsplit(
+        (scheme, parts.netloc, parts.path, urlencode(kept), parts.fragment)
+    ), connect_args
 
 
 @lru_cache(maxsize=4)

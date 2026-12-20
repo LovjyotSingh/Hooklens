@@ -1,4 +1,4 @@
-"""Runtime settings, read once from the environment. Every limit lives here so tests can shrink it."""
+"""Runtime settings, read once from the environment. Every limit lives here for tests."""
 
 import hashlib
 import os

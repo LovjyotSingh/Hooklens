@@ -47,7 +47,9 @@ async def test_detail_has_headers_text_and_base64_body(client):
 async def test_binary_detail_has_null_text(client):
     hook = await new_hook(client)
     rid = await capture(client, hook, body=b"\xff\xfe\x00")
-    detail = (await client.get(f"/api/hooks/{hook['id']}/requests/{rid}", headers=auth(hook))).json()
+    detail = (
+        await client.get(f"/api/hooks/{hook['id']}/requests/{rid}", headers=auth(hook))
+    ).json()
     assert detail["text"] is None
     assert base64.b64decode(detail["body_base64"]) == b"\xff\xfe\x00"
 

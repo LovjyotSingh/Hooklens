@@ -22,7 +22,7 @@ async def require_hook(
     session: SessionDep,
     authorization: Annotated[str | None, Header()] = None,
 ) -> Hook:
-    """The hook named in the path, if it exists, has not expired, and the Bearer token is its own."""
+    """The path's hook, if it exists and is live, and only with its own Bearer token."""
     hook = await session.scalar(
         select(Hook).where(Hook.id == hook_id, Hook.expires_at > func.now())
     )
