@@ -32,6 +32,7 @@ export function Dashboard({ id }: { id: string }) {
   const [status, setStatus] = useState<Status>(token ? "loading" : "no-token");
   const [info, setInfo] = useState<HookInfo | null>(null);
   const [items, setItems] = useState<RequestSummary[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [live, setLive] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [follow, setFollow] = useState(true);
@@ -81,6 +82,7 @@ export function Dashboard({ id }: { id: string }) {
             etag.current = result.etag;
             setItems(result.items);
           }
+          setLoaded(true);
           setLive(true);
         } catch (err) {
           if (fail(err)) return;
@@ -206,7 +208,7 @@ export function Dashboard({ id }: { id: string }) {
         <aside className="list">
           <div className="list-head">
             <span>
-              Requests <span className="muted">{items.length}</span>
+              Requests {loaded && <span className="muted">{items.length}</span>}
             </span>
             {items.length > 0 && (
               <button type="button" className="link" onClick={clearAll}>
@@ -214,7 +216,9 @@ export function Dashboard({ id }: { id: string }) {
               </button>
             )}
           </div>
-          {items.length === 0 ? (
+          {!loaded ? (
+            <p className="list-empty muted">Loading requests…</p>
+          ) : items.length === 0 ? (
             <p className="list-empty muted">Nothing yet. Requests appear here within 2 seconds.</p>
           ) : (
             <ul>
@@ -256,9 +260,9 @@ export function Dashboard({ id }: { id: string }) {
               onBack={() => setShowDetail(false)}
               onDelete={() => removeRequest(selected.id)}
             />
-          ) : (
+          ) : loaded ? (
             <Waiting captureUrl={captureUrl} onSend={sendTest} sending={sending} />
-          )}
+          ) : null}
         </section>
       </div>
     </div>

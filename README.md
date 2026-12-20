@@ -2,7 +2,7 @@
 
 **Catch, inspect, verify and replay webhooks. No sign-up.**
 
-Live: **[hooklens.vercel.app](https://hooklens.vercel.app)** · API docs: [/api/docs](https://hooklens.vercel.app/api/docs)
+Live: **[hooklens-black.vercel.app](https://hooklens-black.vercel.app)** · API docs: [/api/docs](https://hooklens-black.vercel.app/api/docs)
 
 Create a hook and you get a public capture URL and a private dashboard. Point GitHub, Stripe, Slack, Shopify or `curl` at the URL and every request shows up in the dashboard within two seconds.
 
@@ -47,7 +47,7 @@ Every rule below has a test.
 
 ## API
 
-Interactive docs at [`/api/docs`](https://hooklens.vercel.app/api/docs). In short:
+Interactive docs at [`/api/docs`](https://hooklens-black.vercel.app/api/docs). In short:
 
 ```text
 POST   /api/hooks                                  create a hook → id, token, capture_url, dashboard_url
