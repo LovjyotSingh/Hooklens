@@ -3,12 +3,22 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
+from app.routes import capture, hooks
+
 WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
 
-app = FastAPI(title="Hooklens", docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
+app = FastAPI(
+    title="Hooklens",
+    summary="Catch, inspect, verify and replay webhooks.",
+    docs_url="/api/docs",
+    redoc_url=None,
+    openapi_url="/api/openapi.json",
+)
+app.include_router(hooks.router)
+app.include_router(capture.router)
 
 
-@app.get("/api/health")
+@app.get("/api/health", tags=["meta"])
 async def health() -> dict[str, bool]:
     return {"ok": True}
 
