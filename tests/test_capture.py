@@ -142,3 +142,23 @@ async def test_platform_headers_are_not_stored(client):
     )
     names = [k for k, _ in (await stored(hook["id"]))[0][3]]
     assert "x-vercel-oidc-token" not in names and "x-forwarded-for" not in names
+
+
+async def test_rate_limit_holds_when_byte_trimming_removes_rows(client, configure):
+    configure(captures_per_minute=3, max_bytes_per_hook=150)
+    hook = await new_hook(client)
+    for _ in range(3):
+        assert (await client.post(f"/h/{hook['id']}", content=b"z" * 100)).status_code == 200
+    assert len(await stored(hook["id"])) == 1
+    assert (await client.post(f"/h/{hook['id']}", content=b"z" * 100)).status_code == 429
+
+
+async def test_deleting_requests_does_not_reset_the_rate_limit(client, configure):
+    configure(captures_per_minute=2)
+    hook = await new_hook(client)
+    for _ in range(2):
+        await client.post(f"/h/{hook['id']}", content=b"x")
+    await client.delete(
+        f"/api/hooks/{hook['id']}/requests", headers={"Authorization": f"Bearer {hook['token']}"}
+    )
+    assert (await client.post(f"/h/{hook['id']}", content=b"x")).status_code == 429

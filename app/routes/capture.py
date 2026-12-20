@@ -8,6 +8,7 @@ from sqlalchemy import text
 
 from app.db import SessionDep, SettingsDep
 from app.models import CapturedRequest
+from app.ratelimit import hit
 from app.security import client_ip, filter_headers
 
 router = APIRouter(tags=["capture"])
@@ -75,19 +76,11 @@ async def capture(
     if found.first() is None:
         return JSONResponse({"detail": "Hook not found or expired"}, 404, headers=_CORS)
 
-    recent, retry = (
-        await session.execute(
-            text(
-                "SELECT count(*), ceil(extract(epoch FROM min(received_at) "
-                "+ interval '60 seconds' - clock_timestamp())) FROM requests "
-                "WHERE hook_id = :id AND received_at > clock_timestamp() - interval '60 seconds'"
-            ),
-            {"id": hook_id},
-        )
-    ).one()
-    if recent >= settings.captures_per_minute:
-        await session.rollback()
-        wait = str(max(1, int(retry or 1)))
+    # Counted in rate_events, not in stored rows: trimming or clearing requests must not reset it.
+    retry = await hit(session, "capture", hook_id, settings.captures_per_minute, 60)
+    if retry is not None:
+        await session.commit()
+        wait = str(retry)
         return JSONResponse(
             {"detail": "Too many requests for this hook. Slow down."},
             429,

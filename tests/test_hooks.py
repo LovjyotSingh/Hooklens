@@ -81,3 +81,13 @@ async def test_expired_hook_is_hidden_and_purged_on_next_create(client):
     assert (await client.post(f"/h/{hook['id']}", content=b"x")).status_code == 404
     await new_hook(client)
     assert await sql("SELECT 1 FROM hooks WHERE id = :id", id=hook["id"]) == []
+
+
+async def test_urls_follow_the_forwarded_host_behind_the_proxy(client, configure):
+    configure(public_base_url=None, trust_proxy_headers=True)
+    response = await client.post(
+        "/api/hooks",
+        json={},
+        headers={"X-Forwarded-Proto": "https", "X-Forwarded-Host": "hooklens-git-x.vercel.app"},
+    )
+    assert response.json()["capture_url"].startswith("https://hooklens-git-x.vercel.app/h/")

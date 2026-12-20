@@ -14,7 +14,13 @@ router = APIRouter(prefix="/api/hooks", tags=["hooks"])
 
 
 def base_url(request: Request, settings: SettingsDep) -> str:
-    return settings.public_base_url or str(request.base_url).rstrip("/")
+    if settings.public_base_url:
+        return settings.public_base_url
+    if settings.trust_proxy_headers:  # preview deployments: Vercel's edge sets these
+        host = request.headers.get("x-forwarded-host") or request.headers.get("host")
+        if host:
+            return f"{request.headers.get('x-forwarded-proto', 'https')}://{host}"
+    return str(request.base_url).rstrip("/")
 
 
 async def require_hook(

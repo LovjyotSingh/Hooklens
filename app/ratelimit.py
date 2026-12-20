@@ -14,6 +14,14 @@ async def hit(session: AsyncSession, scope: str, key: str, limit: int, window_s:
     await session.execute(
         text("SELECT pg_advisory_xact_lock(hashtextextended(:lock, 0))"), {"lock": f"{scope}:{key}"}
     )
+    # Rows older than the window are spent: dropping them keeps the table at most `limit` per key.
+    await session.execute(
+        text(
+            "DELETE FROM rate_events WHERE scope = :scope AND key = :key "
+            "AND created_at <= clock_timestamp() - make_interval(secs => :window)"
+        ),
+        params,
+    )
     count, retry = (
         await session.execute(
             text(
